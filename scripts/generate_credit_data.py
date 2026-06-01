@@ -3,17 +3,26 @@ import numpy as np
 import os
 from datetime import datetime, timedelta
 
-# Pathing: Get project root from the script's location
+# Define the master file path relative to the script's location
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(script_dir)
 master_file = os.path.join(project_root, 'seeds', 'credit_data.csv')
 
 def generate_data(num_rows=50):
-    # Data generation logic
+    # 1. Find the current max IDs to ensure uniqueness
+    if os.path.exists(master_file):
+        existing_df = pd.read_csv(master_file)
+        start_loan_id = int(existing_df['loan_id'].max()) + 1
+        start_cust_id = int(existing_df['customer_id'].max()) + 1
+    else:
+        start_loan_id = 1001
+        start_cust_id = 5000
+
+    # 2. Generate data
     data = {
-        'loan_id': range(1001, 1001 + num_rows),
-        'customer_id': np.random.randint(5000, 5200, size=num_rows),
-        'application_date': [datetime(2023, 1, 1) + timedelta(days=np.random.randint(0, 365)) for _ in range(num_rows)],
+        'loan_id': range(start_loan_id, start_loan_id + num_rows),
+        'customer_id': range(start_cust_id, start_cust_id + num_rows),
+        'application_date': [datetime.now().strftime('%Y-%m-%d') for _ in range(num_rows)],
         'loan_amount': np.random.randint(1000, 50000, size=num_rows),
         'credit_score': np.random.randint(300, 850, size=num_rows),
         'interest_rate': np.round(np.random.uniform(3.0, 25.0, size=num_rows), 2),
@@ -30,16 +39,16 @@ def generate_data(num_rows=50):
         'region': np.random.choice(['NORTH', 'SOUTH', 'EAST', 'WEST'], size=num_rows),
         'education_level': np.random.choice(['BACHELORS', 'MASTERS', 'HIGH_SCHOOL', 'PHD'], size=num_rows),
         'marital_status': np.random.choice(['SINGLE', 'MARRIED', 'DIVORCED'], size=num_rows),
-        'last_updated': [datetime.now() for _ in range(num_rows)]
+        'last_updated': [datetime.now().strftime('%Y-%m-%d %H:%M:%S') for _ in range(num_rows)]
     }
 
     df = pd.DataFrame(data)
     
-    # Append logic: If file exists, mode='a' (append) and header=False
+    # 3. Append logic
     file_exists = os.path.exists(master_file)
     df.to_csv(master_file, mode='a', index=False, header=not file_exists)
     
-    print(f"Successfully appended {num_rows} rows to {master_file}")
+    print(f"Appended {num_rows} unique records starting at Loan ID: {start_loan_id}")
 
 if __name__ == "__main__":
     generate_data()
