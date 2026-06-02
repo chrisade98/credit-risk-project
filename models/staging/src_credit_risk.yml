@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  - name: credit_risk
+    description: "Raw credit data loaded from CSV seeds."
+    # Adding 'database' and 'schema' helps dbt locate your seeds accurately
+    database: dev
+    schema: main
+    tables:
+      - name: customers
+        description: "Unique customer demographic and profile data."
+        columns:
+          - name: customer_id
+            description: "Primary key for customers."
+            tests:
+              - unique
+              - not_null
+      
+      - name: loans
+        description: "Loan application and terms data."
+        columns:
+          - name: loan_id
+            description: "Primary key for loans."
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key linking to customers."
+            tests:
+              - not_null
+      
+      - name: loan_outcomes
+        description: "Post-issuance loan performance and outcome data."
+        columns:
+          - name: loan_id
+            description: "Primary key, linked to loans table."
+            tests:
+              - unique
+              - not_null
+          - name: last_updated
+            description: "Timestamp of the last record update."
